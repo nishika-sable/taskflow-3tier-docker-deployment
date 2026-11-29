@@ -20,3 +20,4 @@ npm-debug.log*
 
 # Docker
 *.pid
+k8s/05-secrets.yml
