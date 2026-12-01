@@ -2,7 +2,7 @@
 name: Code Linter and Tester
 
 on:
-  push::
+  push:
 
 jobs:
   code-linter-and-tester:
