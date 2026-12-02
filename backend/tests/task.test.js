@@ -1,8 +1,9 @@
 
+
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import app from '../src/app.js';
-import pool from '../src/db.js';
+import pool, { ensureSchema } from '../src/db.js';
 
 let server;
 let baseUrl;
@@ -10,6 +11,9 @@ let baseUrl;
 before(async () => {
   // Verify that PostgreSQL is reachable
   await pool.query('SELECT 1');
+
+  // Create database table if it doesn't exist
+  await ensureSchema();
 
   // Start the Express app on an available port
   server = app.listen(0);
