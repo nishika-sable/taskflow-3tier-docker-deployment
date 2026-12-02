@@ -1,9 +1,9 @@
+
 import pg from 'pg';
 
 const { Pool } = pg;
 
-// All credentials come from environment variables — nothing hardcoded.
-// docker-compose injects these from the .env file.
+// All credentials come from environment variables.
 const pool = new Pool({
   host: process.env.DB_HOST || 'db',
   port: Number(process.env.DB_PORT) || 5432,
@@ -16,19 +16,14 @@ const pool = new Pool({
 });
 
 pool.on('error', (err) => {
-  // Catches errors on idle clients (e.g. DB restarts) so the process
-  // doesn't crash from an unhandled 'error' event.
+  // Handles errors on idle clients so the process doesn't crash.
   console.error('[db] Unexpected error on idle client', err);
 });
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
- * Connects to Postgres with exponential backoff so the backend container
- * can start before the database is fully ready (Postgres itself can take
- * a few seconds to accept connections even after its container is "up").
- * This is a belt-and-braces safety net on top of the Compose healthcheck
- * + depends_on: condition: service_healthy.
+ * Connects to Postgres with exponential backoff.
  */
 export async function connectWithRetry({
   retries = 10,
@@ -42,28 +37,31 @@ export async function connectWithRetry({
     try {
       const client = await pool.connect();
       client.release();
+
       console.log(`[db] Connected to Postgres (attempt ${attempt + 1})`);
       return;
-    } catch (err) {
-      attempt += 1;
-      console.warn(
-        `[db] Connection attempt ${attempt}/${retries} failed: ${err.message}`
-      );
+    } catch (error) {
+      attempt++;
+
       if (attempt >= retries) {
         throw new Error(
-          `[db] Could not connect to Postgres after ${retries} attempts`
+          `[db] Could not connect to Postgres after ${retries} attempts`,
+          { cause: error }
         );
       }
+
+      console.error(
+        `[db] Connection attempt ${attempt} failed. Retrying in ${delay}ms...`
+      );
+
       await sleep(delay);
-      delay = Math.min(delay * 2, maxDelayMs); // exponential backoff, capped
+      delay = Math.min(delay * 2, maxDelayMs);
     }
   }
 }
 
 /**
- * Idempotent schema bootstrap. Safe to run on every startup.
- * For a larger project you'd swap this for a real migration tool
- * (node-pg-migrate, Flyway, etc.) — kept simple here on purpose.
+ * Creates the tasks table if it does not already exist.
  */
 export async function ensureSchema() {
   await pool.query(`
@@ -74,13 +72,12 @@ export async function ensureSchema() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
   `);
+
   console.log('[db] Schema verified/created');
 }
 
 /**
- * Cheap liveness check used by /health — a single fast query that proves
- * the pool can actually reach and query the database, not just that the
- * process is running.
+ * Checks whether the database is reachable.
  */
 export async function checkDbHealth() {
   await pool.query('SELECT 1');

@@ -1,0 +1,47 @@
+
+import express from 'express';
+import cors from 'cors';
+import tasksRouter from './routes/tasks.js';
+import { checkDbHealth } from './db.js';
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+// Request logger
+app.use((req, res, next) => {
+  console.log(`${new Date().toISOString()} ${req.method} ${req.path}`);
+  next();
+});
+
+// Health check
+app.get('/health', async (req, res) => {
+  try {
+    await checkDbHealth();
+    res.status(200).json({ status: 'ok', db: 'connected' });
+  } catch (err) {
+    res.status(503).json({
+      status: 'unhealthy',
+      db: 'unreachable',
+      error: err.message
+    });
+  }
+});
+
+// Task routes
+app.use('/api/tasks', tasksRouter);
+
+// 404 fallback
+app.use((req, res) => {
+  res.status(404).json({ error: 'Not found' });
+});
+
+// Central error handler
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  console.error('[server] Unhandled error', err);
+  res.status(500).json({ error: 'Internal server error' });
+});
+
+export default app;

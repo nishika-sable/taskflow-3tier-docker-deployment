@@ -1,8 +1,9 @@
 
-name: Code Linter and Tester
+name: Code Lint and Test
 
 on:
   push:
+  
 
 jobs:
   code-linter-and-tester:
@@ -17,7 +18,7 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_USER: taskflow
-          POSTGRES_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+          POSTGRES_PASSWORD: taskflow_test_password
           POSTGRES_DB: taskflow
         ports:
           - 5432:5432
@@ -31,7 +32,7 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
@@ -40,17 +41,16 @@ jobs:
         working-directory: ${{ matrix.app }}
         run: npm ci
 
-      - name: Run Linter
+      - name: Code Lint
         working-directory: ${{ matrix.app }}
         run: npm run lint
 
-      - name: Run Tests
+      - name: Code Test
         working-directory: ${{ matrix.app }}
         env:
           DB_HOST: localhost
           DB_PORT: 5432
           DB_USER: taskflow
-          DB_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+          DB_PASSWORD: taskflow_test_password
           DB_NAME: taskflow
         run: npm test
-
