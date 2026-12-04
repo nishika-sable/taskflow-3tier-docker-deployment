@@ -13,7 +13,7 @@ COPY package.json package-lock.json* ./
 
 # npm ci is deterministic (uses the lockfile exactly) and --omit=dev skips
 # devDependencies entirely, so nothing extra ends up in node_modules.
-RUN npm ci --omit=dev
+RUN npm ci --omit=dev --ignore-scripts
 
 
 # ---------- Stage 2: runtime ----------

@@ -3,13 +3,13 @@
 # ---------- Stage 1: build ----------
 # Compiles the React app into static assets. Node, source code, and
 # node_modules all stay in this stage and never reach the final image.
-FROM node:20.15.1-alpine3.20 AS build
+FROM node:22-alpine AS build
 
 WORKDIR /app
 
 # Copy manifests first so `npm ci` is cached unless dependencies actually change.
 COPY package.json package-lock.json* ./
-RUN npm ci
+RUN npm ci --ignore-scripts
 
 COPY . .
 
