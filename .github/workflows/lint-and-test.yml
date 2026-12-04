@@ -39,7 +39,7 @@ jobs:
 
       - name: Install Dependencies
         working-directory: ${{ matrix.app }}
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Code Lint
         working-directory: ${{ matrix.app }}
