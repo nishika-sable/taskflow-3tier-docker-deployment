@@ -43,6 +43,7 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_NAME}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
     ports:
       - "${BACKEND_PORT:-4000}:4000"
     depends_on:
@@ -85,3 +86,5 @@ networks:
 
 volumes:
   db_data:
+
+
