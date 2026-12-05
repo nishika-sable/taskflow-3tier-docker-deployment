@@ -37,19 +37,19 @@ jobs:
       - name: Install and test frontend
         working-directory: frontend
         run: |
-          npm ci
-          npm run test:coverage
-
+           npm ci --ignore-scripts
+           npm run test:coverage
+      
       - name: Install and test backend
         working-directory: backend
-        env:
+        env: 
           DB_HOST: localhost
           DB_PORT: 5432
           DB_USER: taskflow
           DB_PASSWORD: taskflow_test_password
           DB_NAME: taskflow_test
         run: |
-          npm ci
+          npm ci --ignore-scripts
           npm run test:coverage
 
       - name: SonarCloud Scan
