@@ -21,6 +21,8 @@ spec:
         app: postgres
 
     spec:
+      automountServiceAccountToken: false
+
       containers:
         - name: postgres
           image: "{{ .Values.postgres.image.repository }}:{{ .Values.postgres.image.tag }}"
@@ -62,6 +64,9 @@ spec:
             initialDelaySeconds: 10
             periodSeconds: 5
 
+          resources:
+            {{- toYaml .Values.postgres.resources | nindent 12 }}
+
   volumeClaimTemplates:
     - metadata:
         name: postgres-storage
@@ -72,4 +77,3 @@ spec:
         resources:
           requests:
             storage: {{ .Values.postgres.storage.size }}
-

@@ -1,3 +1,4 @@
+
 import { useEffect, useState, useCallback } from 'react';
 import { api } from './api.js';
 
@@ -123,7 +124,6 @@ export default function App() {
                 <input
                   className="input input-inline"
                   value={editingTitle}
-                  autoFocus
                   onChange={(e) => setEditingTitle(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && saveEdit(task.id)}
                   onBlur={() => saveEdit(task.id)}

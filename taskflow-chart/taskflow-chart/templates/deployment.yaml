@@ -20,6 +20,8 @@ spec:
         app: taskflow-frontend
 
     spec:
+      automountServiceAccountToken: false
+
       containers:
         - name: frontend
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -48,3 +50,5 @@ spec:
             timeoutSeconds: 3
             failureThreshold: 3
 
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}

@@ -20,6 +20,8 @@ spec:
         app: taskflow-backend
 
     spec:
+      automountServiceAccountToken: false
+
       containers:
         - name: backend
           image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
@@ -64,4 +66,3 @@ spec:
 
           resources:
             {{- toYaml .Values.backend.resources | nindent 12 }}
-

@@ -10,6 +10,8 @@ metadata:
     "helm.sh/hook": test
 
 spec:
+  automountServiceAccountToken: false
+
   containers:
     - name: wget
       image: busybox
@@ -17,5 +19,14 @@ spec:
       args:
         - 'http://{{ .Release.Name }}-frontend:{{ .Values.service.port }}/healthz'
 
-  restartPolicy: Never
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+          ephemeral-storage: 20Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
+          ephemeral-storage: 100Mi
 
+  restartPolicy: Never
