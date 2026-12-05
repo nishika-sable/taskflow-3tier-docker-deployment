@@ -24,3 +24,7 @@ k8s/05-secrets.yml
 
 # Test coverage
 **/coverage/
+
+# Local backups
+k8s-backup/
+taskflow-chart-backup/

@@ -28,12 +28,11 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
-      
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-        node-version: "22"
-
+          node-version: "22"
 
       - name: Install and test frontend
         working-directory: frontend
