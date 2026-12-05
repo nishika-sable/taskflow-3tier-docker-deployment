@@ -6,6 +6,9 @@ import { checkDbHealth } from './db.js';
 
 const app = express();
 
+// Prevent Express version disclosure.
+app.disable('x-powered-by');
+
 app.use(cors({
   origin: process.env.FRONTEND_URL || 'http://localhost:8080'
 }));
@@ -14,7 +17,13 @@ app.use(express.json());
 
 // Request logger
 app.use((req, res, next) => {
-  console.log(`${new Date().toISOString()} ${req.method} ${req.path}`);
+  const safeMethod = String(req.method).replace(/[\r\n]/g, '');
+  const safePath = String(req.path).replace(/[\r\n]/g, '');
+
+  console.log(
+    `${new Date().toISOString()} ${safeMethod} ${safePath}`
+  );
+
   next();
 });
 
@@ -23,11 +32,11 @@ app.get('/health', async (req, res) => {
   try {
     await checkDbHealth();
     res.status(200).json({ status: 'ok', db: 'connected' });
-  } catch (err) {
+  } catch  {
     res.status(503).json({
       status: 'unhealthy',
       db: 'unreachable',
-      error: err.message
+      error: 'Database unavailable'
     });
   }
 });
@@ -43,7 +52,7 @@ app.use((req, res) => {
 // Central error handler
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
-  console.error('[server] Unhandled error', err);
+  console.error('[server] Unhandled error');
   res.status(500).json({ error: 'Internal server error' });
 });
 
