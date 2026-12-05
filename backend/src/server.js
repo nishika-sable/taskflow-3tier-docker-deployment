@@ -30,7 +30,8 @@ async function start() {
     process.on('SIGINT', () => shutdown('SIGINT'));
 
   } catch (err) {
-    console.error('[server] Fatal startup error:', err.message);
+    const safeErrorMessage = String(err.message).replace(/[\r\n]/g, '');
+    console.error('[server] Fatal startup error:', safeErrorMessage);
     process.exit(1);
   }
 }
