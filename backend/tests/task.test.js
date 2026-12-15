@@ -73,8 +73,10 @@ async function withTestServer(query, callback) {
 
 // 1. Successful database connection and health check
 test('Database connection and health check succeed', async () => {
-  await connectWithRetry({ retries: 1 });
-  await checkDbHealth();
+  await assert.doesNotReject(async () => {
+    await connectWithRetry({ retries: 1 });
+    await checkDbHealth();
+  });
 });
 
 // 2. Retry after temporary connection failure
@@ -123,7 +125,9 @@ test('Database connection throws after all retries fail', async () => {
 
 // 4. PostgreSQL idle client error handler
 test('Database pool handles idle client errors', () => {
-  pool.emit('error', new Error('Simulated idle client error'));
+  assert.doesNotThrow(() => {
+    pool.emit('error', new Error('Simulated idle client error'));
+  });
 });
 
 // 5. Successful health endpoint
