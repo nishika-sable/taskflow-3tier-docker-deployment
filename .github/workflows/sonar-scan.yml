@@ -51,6 +51,17 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm run test:coverage
+      
+      - name: Normalize LCOV paths
+        run: |
+          sed -i 's#SF:src/#SF:frontend/src/#' frontend/coverage/lcov.info
+          sed -i 's#SF:src/#SF:backend/src/#' backend/coverage/lcov.info
+
+          echo "Frontend coverage files:"
+          grep "^SF:" frontend/coverage/lcov.info
+
+          echo "Backend coverage files:"
+          grep "^SF:" backend/coverage/lcov.info
 
       - name: SonarCloud Scan
         uses: SonarSource/sonarqube-scan-action@1a6d90ebcb0e6a6b1d87e37ba693fe453195ae25
