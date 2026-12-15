@@ -3,9 +3,16 @@ name: SonarCloud Scan
 
 on:
   push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   sonar-scan:
+    name: Generate Coverage and Scan
     runs-on: ubuntu-latest
 
     services:
@@ -24,25 +31,29 @@ jobs:
           --health-retries 5
 
     steps:
+      # 1. Checkout repository
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
 
+      # 2. Setup Node.js
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "22"
 
+      # 3. Install and test frontend
       - name: Install and test frontend
         working-directory: frontend
         run: |
-           npm ci --ignore-scripts
-           npm run test:coverage
-      
+          npm ci --ignore-scripts
+          npm run test:coverage
+
+      # 4. Install and test backend
       - name: Install and test backend
         working-directory: backend
-        env: 
+        env:
           DB_HOST: localhost
           DB_PORT: 5432
           DB_USER: taskflow
@@ -51,18 +62,94 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm run test:coverage
-      
+
+      # 5. Verify LCOV reports exist
+      - name: Verify coverage reports
+        run: |
+          set -e
+
+          echo "Checking frontend coverage..."
+          test -s frontend/coverage/lcov.info
+          ls -lh frontend/coverage/lcov.info
+
+          echo "Checking backend coverage..."
+          test -s backend/coverage/lcov.info
+          ls -lh backend/coverage/lcov.info
+
+          echo "Both coverage reports exist."
+
+      # 6. Display coverage statistics
+      - name: Display coverage statistics
+        run: |
+          set -e
+
+          for report in frontend/coverage/lcov.info backend/coverage/lcov.info; do
+            echo "=================================="
+            echo "Report: $report"
+
+            awk -F: '
+              /^LF:/ { total += $2 }
+              /^LH:/ { covered += $2 }
+              END {
+                printf "Total executable lines: %d\n", total
+                printf "Covered lines: %d\n", covered
+
+                if (total > 0) {
+                  printf "Coverage: %.2f%%\n", covered / total * 100
+                } else {
+                  print "ERROR: No executable lines found"
+                  exit 1
+                }
+              }
+            ' "$report"
+          done
+
+      # 7. Normalize frontend and backend LCOV paths
       - name: Normalize LCOV paths
         run: |
+          set -e
+
           sed -i 's#SF:src/#SF:frontend/src/#' frontend/coverage/lcov.info
           sed -i 's#SF:src/#SF:backend/src/#' backend/coverage/lcov.info
 
-          echo "Frontend coverage files:"
+          echo "Frontend source paths:"
           grep "^SF:" frontend/coverage/lcov.info
 
-          echo "Backend coverage files:"
+          echo "Backend source paths:"
           grep "^SF:" backend/coverage/lcov.info
 
+      # 8. Validate source paths
+      - name: Validate LCOV source paths
+        run: |
+          set -e
+
+          for report in frontend/coverage/lcov.info backend/coverage/lcov.info; do
+            echo "Validating $report"
+
+            while IFS= read -r source; do
+              file="${source#SF:}"
+
+              if [ ! -f "$file" ]; then
+                echo "ERROR: Source file not found: $file"
+                exit 1
+              fi
+
+              echo "OK: $file"
+            done < <(grep '^SF:' "$report")
+          done
+
+          echo "All LCOV source paths are valid."
+
+      # 9. Display commit information
+      - name: Display analysis information
+        run: |
+          echo "Latest commit:"
+          git log -1 --oneline
+
+          echo "Current branch:"
+          git branch --show-current
+
+      # 10. SonarCloud analysis
       - name: SonarCloud Scan
         uses: SonarSource/sonarqube-scan-action@1a6d90ebcb0e6a6b1d87e37ba693fe453195ae25
         env:
