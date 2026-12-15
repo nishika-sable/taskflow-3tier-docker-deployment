@@ -1,3 +1,4 @@
+
 import dotenv from 'dotenv';
 
 dotenv.config({
@@ -34,13 +35,14 @@ export async function connectWithRetry({
   retries = 10,
   initialDelayMs = 1000,
   maxDelayMs = 15000,
+  connect = () => pool.connect(),
 } = {}) {
   let attempt = 0;
   let delay = initialDelayMs;
 
   while (attempt < retries) {
     try {
-      const client = await pool.connect();
+      const client = await connect();
       client.release();
 
       console.log(`[db] Connected to Postgres (attempt ${attempt + 1})`);
