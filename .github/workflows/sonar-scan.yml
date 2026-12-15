@@ -60,6 +60,8 @@ jobs:
           args: >
             -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
             -Dsonar.organization=${{ vars.SONAR_ORGANIZATION_KEY }}
-            -Dsonar.sources=frontend,backend
+            -Dsonar.sources=frontend/src,backend/src
+            -Dsonar.tests=frontend/tests,backend/tests
+            -Dsonar.test.inclusions=**/*.test.js,**/*.test.jsx
             -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/coverage/**,**/package-lock.json
             -Dsonar.javascript.lcov.reportPaths=frontend/coverage/lcov.info,backend/coverage/lcov.info
