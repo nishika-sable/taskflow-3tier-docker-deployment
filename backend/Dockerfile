@@ -17,6 +17,10 @@ FROM node:22-alpine3.24 AS runtime
 # Apply available Alpine security updates
 RUN apk upgrade --no-cache
 
+# Remove npm and npx (not required at runtime)
+RUN rm -rf /usr/local/lib/node_modules/npm \
+    && rm -f /usr/local/bin/npm /usr/local/bin/npx
+
 # Create a dedicated non-root user/group
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
