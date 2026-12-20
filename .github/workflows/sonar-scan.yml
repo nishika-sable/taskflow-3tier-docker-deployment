@@ -150,6 +150,7 @@ jobs:
           git branch --show-current
 
       # 10. SonarCloud analysis
+            # 10. SonarCloud analysis
       - name: SonarCloud Scan
         uses: SonarSource/sonarqube-scan-action@1a6d90ebcb0e6a6b1d87e37ba693fe453195ae25
         env:
@@ -158,5 +159,7 @@ jobs:
           args: >
             -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
             -Dsonar.organization=${{ vars.SONAR_ORGANIZATION_KEY }}
+            -Dsonar.sources=frontend/src,backend/src
+            -Dsonar.tests=frontend/tests,backend/tests
             -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/coverage/**,**/package-lock.json
             -Dsonar.javascript.lcov.reportPaths=frontend/coverage/lcov.info,backend/coverage/lcov.info
