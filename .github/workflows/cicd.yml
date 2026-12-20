@@ -3,7 +3,6 @@ name: DevSecOps Pipeline
 
 on:
   push:
-  
 
 permissions:
   contents: read
@@ -48,7 +47,12 @@ jobs:
     needs: docker-push
     uses: ./.github/workflows/trivy-scan.yml
 
-  # 8. Continuous Deployment
-  cd:
+  # 8. DAST Scan
+  dast-scan:
     needs: trivy-scan
+    uses: ./.github/workflows/dast-scan.yml
+
+  # 9. Continuous Deployment
+  cd:
+    needs: dast-scan
     uses: ./.github/workflows/cd.yml

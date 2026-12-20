@@ -2,8 +2,7 @@
 name: Dependency Scan
 
 on:
-  push:
-    
+  workflow_call:
 
 jobs:
   dependency-scan:

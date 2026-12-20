@@ -2,8 +2,7 @@
 name: Code Lint and Test
 
 on:
-  push:
-
+  workflow_call:
 jobs:
   code-linter-and-tester:
     strategy:
