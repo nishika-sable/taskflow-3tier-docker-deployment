@@ -1,0 +1,55 @@
+
+name: DevSecOps Pipeline
+
+on:
+  push:
+  
+
+permissions:
+  contents: read
+
+jobs:
+
+  # 1. Lint and Test
+  lint-and-test:
+    uses: ./.github/workflows/lint-and-test.yml
+
+  # 2. Secret Scan
+  secret-scan:
+    needs: lint-and-test
+    uses: ./.github/workflows/secret-scan.yml
+
+  # 3. Dependency Scan
+  dependency-scan:
+    needs: lint-and-test
+    uses: ./.github/workflows/dependency-scan.yml
+
+  # 4. SonarCloud Scan
+  sonar-scan:
+    needs: lint-and-test
+    uses: ./.github/workflows/sonar-scan.yml
+
+  # 5. Helm Validation
+  helm-validate:
+    needs: lint-and-test
+    uses: ./.github/workflows/helm-validate.yml
+
+  # 6. Docker Build and Push
+  docker-push:
+    needs:
+      - secret-scan
+      - dependency-scan
+      - sonar-scan
+      - helm-validate
+    uses: ./.github/workflows/docker-push.yml
+
+  # 7. Trivy Image Scan
+  trivy-scan:
+    needs: docker-push
+    uses: ./.github/workflows/trivy-scan.yml
+
+  # 8. Continuous Deployment
+  cd:
+    needs: trivy-scan
+    uses: ./.github/workflows/cd.yml
+```

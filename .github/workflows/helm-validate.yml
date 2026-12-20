@@ -1,0 +1,26 @@
+
+name: Helm Validate
+
+on:
+  push:
+    
+permissions:
+  contents: read
+
+jobs:
+  helm-validate:
+    name: Validate Helm Chart
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v4
+
+      - name: Helm Lint
+        run: helm lint ./helm/taskflow
+
+      - name: Helm Template
+        run: helm template taskflow ./helm/taskflow --namespace taskflow
