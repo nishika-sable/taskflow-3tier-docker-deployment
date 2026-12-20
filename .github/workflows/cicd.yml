@@ -41,7 +41,7 @@ jobs:
       - dependency-scan
       - sonar-scan
       - helm-validate
-    uses: ./.github/workflows/docker-push.yml
+    uses: ./.github/workflows/docker-scan.yml
 
   # 7. Trivy Image Scan
   trivy-scan:
