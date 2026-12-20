@@ -12,7 +12,7 @@ RUN npm ci --omit=dev --ignore-scripts
 
 
 # ---------- Stage 2: runtime ----------
-FROM node:20-alpine3.24 AS runtime
+FROM node:22-alpine3.24 AS runtime
 
 # Apply available Alpine security updates
 RUN apk upgrade --no-cache
