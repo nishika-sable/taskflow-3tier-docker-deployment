@@ -27,6 +27,7 @@ jobs:
   sonar-scan:
     needs: lint-and-test
     uses: ./.github/workflows/sonar-scan.yml
+    secrets: inherit
 
   # 5. Helm Validation
   helm-validate:
@@ -41,11 +42,13 @@ jobs:
       - sonar-scan
       - helm-validate
     uses: ./.github/workflows/docker-scan.yml
+    secrets: inherit
 
   # 7. Trivy Image Scan
   trivy-scan:
     needs: docker-push
     uses: ./.github/workflows/trivy-scan.yml
+    secrets: inherit
 
   # 8. DAST Scan
   dast-scan:
