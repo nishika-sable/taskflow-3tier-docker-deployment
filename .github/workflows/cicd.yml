@@ -4,9 +4,6 @@ name: DevSecOps Pipeline
 on:
   push:
 
-permissions:
-  contents: read
-
 jobs:
 
   # 1. Lint and Test
