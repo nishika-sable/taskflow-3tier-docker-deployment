@@ -12,13 +12,24 @@ jobs:
     name: OWASP ZAP Baseline Scan
     runs-on: ubuntu-latest
 
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      IMAGE_TAG: 1.0.0
+
+      POSTGRES_USER: taskflow
+      POSTGRES_PASSWORD: taskflow_test_password
+      POSTGRES_DB: taskflow_test
+
+      DB_USER: taskflow
+      DB_PASSWORD: taskflow_test_password
+      DB_NAME: taskflow_test
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
 
       - name: Start TaskFlow
-        run: |
-          docker compose up -d --build
+        run: docker compose up -d --pull always
 
       - name: Wait for application
         run: |
@@ -29,6 +40,7 @@ jobs:
             fi
             sleep 5
           done
+
           echo "Application failed to start"
           docker compose logs
           exit 1
@@ -38,3 +50,7 @@ jobs:
         with:
           target: http://localhost:8080
           fail_action: false
+
+      - name: Stop TaskFlow
+        if: always()
+        run: docker compose down -v
