@@ -2,10 +2,7 @@
 name: Helm Validate
 
 on:
-  push:
-    
-permissions:
-  contents: read
+  workflow_call:
 
 jobs:
   helm-validate:
@@ -20,7 +17,7 @@ jobs:
         uses: azure/setup-helm@v4
 
       - name: Helm Lint
-        run: helm lint ./helm/taskflow
+        run: helm lint ./taskflow-chart/taskflow-chart
 
       - name: Helm Template
-        run: helm template taskflow ./helm/taskflow --namespace taskflow
+        run: helm template taskflow ./taskflow-chart/taskflow-chart --namespace taskflow
