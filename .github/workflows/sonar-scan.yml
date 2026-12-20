@@ -3,12 +3,7 @@ name: SonarCloud Scan
 
 on:
   push:
-    branches:
-      - main
-  workflow_dispatch:
-
-permissions:
-  contents: read
+   
 
 jobs:
   sonar-scan:
@@ -31,26 +26,27 @@ jobs:
           --health-retries 5
 
     steps:
-      
+
+      # 1. Checkout Repository
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
 
-     
+      # 2. Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "22"
 
-     
+      # 3. Install and Test Frontend
       - name: Install and test frontend
         working-directory: frontend
         run: |
           npm ci --ignore-scripts
           npm run test:coverage
 
-     
+      # 4. Install and Test Backend
       - name: Install and test backend
         working-directory: backend
         env:
@@ -63,7 +59,7 @@ jobs:
           npm ci --ignore-scripts
           npm run test:coverage
 
-    
+      # 5. Verify Coverage Reports
       - name: Verify coverage reports
         run: |
           set -e
@@ -78,7 +74,7 @@ jobs:
 
           echo "Both coverage reports exist."
 
-     
+      # 6. Display Coverage Statistics and Fix LCOV Paths
       - name: Display coverage statistics
         run: |
           set -e
@@ -104,10 +100,7 @@ jobs:
             ' "$report"
           done
 
-      
-        run: |
-          set -e
-
+          # Fix Frontend and Backend LCOV Paths
           sed -i 's#SF:src/#SF:frontend/src/#' frontend/coverage/lcov.info
           sed -i 's#SF:src/#SF:backend/src/#' backend/coverage/lcov.info
 
@@ -117,7 +110,7 @@ jobs:
           echo "Backend source paths:"
           grep "^SF:" backend/coverage/lcov.info
 
-    
+      # 7. Validate LCOV Source Paths
       - name: Validate LCOV source paths
         run: |
           set -e
@@ -139,7 +132,7 @@ jobs:
 
           echo "All LCOV source paths are valid."
 
-    
+      # 8. Display Analysis Information
       - name: Display analysis information
         run: |
           echo "Latest commit:"
@@ -148,7 +141,7 @@ jobs:
           echo "Current branch:"
           git branch --show-current
 
-      
+      # 9. SonarCloud Analysis
       - name: SonarCloud Scan
         uses: SonarSource/sonarqube-scan-action@1a6d90ebcb0e6a6b1d87e37ba693fe453195ae25
         env:
