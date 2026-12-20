@@ -54,6 +54,7 @@ jobs:
   dast-scan:
     needs: trivy-scan
     uses: ./.github/workflows/dast-scan.yml
+    secrets: inherit
 
   # 9. Continuous Deployment
   cd:
